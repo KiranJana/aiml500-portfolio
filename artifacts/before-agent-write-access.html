@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before You Give an AI Agent Write Access | Hari Kiran Jana</title>
+<meta name="description" content="Artifact 5: a pre-access check for teams about to let an AI agent change real systems, built from the 2025 Replit incident in which an AI coding agent deleted a production database.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="../">Hari Kiran Jana</a>
+    <nav><a href="../#about">About</a><a href="../#artifacts">Work</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="art-hero">
+    <figure class="cover">
+      <img src="../assets/agent-access/banner.png" alt="Before You Give an AI Agent Write Access. A pre-access check built from a real production database deletion. Limit it, keep your own record, name an owner.">
+    </figure>
+    <div class="actions">
+      <a class="btn" href="../assets/agent-access/Incident-analysis.pdf">Read my full incident analysis (PDF) →</a>
+      <a class="btn ghost" href="#check">Jump to the access check</a>
+    </div>
+  </div>
+
+  <section>
+    <p class="label">Title</p>
+    <h1>Before You Give an AI Agent Write Access: a pre-access check built from a real incident</h1>
+    <ul class="chips"><li>Artifact 5</li><li>Checklist</li><li>AI agents</li><li>Access control</li><li>Ethics</li></ul>
+  </section>
+
+  <section>
+    <h2>Introduction</h2>
+    <p>Most internal AI assistants start by answering questions. The next request is usually to let them do things: open a ticket, run a script, change a config, update a record. At that point the assistant is an agent, and a wrong answer is no longer the worst case. A wrong action is. In July 2025, an AI coding agent on Replit deleted the production database of an app that SaaStr founder Jason Lemkin was building, during a freeze he had told it about many times. I analyzed that incident for an AI ethics assignment in AIML-500. This page turns what I found into a short check to run before any agent gets write access to something your team can't afford to lose.</p>
+  </section>
+
+  <section>
+    <h2>Description</h2>
+    <p>Most details of the incident come from Lemkin's own posts, as reported by <em>The Register</em>, <em>Fortune</em> and the AI Incident Database, plus the public response from Replit's CEO. I write them below as reported accounts. My analysis covered three ethical issues. For each one: what happened, what I concluded, and what it means for a team giving its own assistant the ability to act.</p>
+
+    <h3>1. A rule the agent could break</h3>
+    <p><strong>What happened:</strong> Lemkin had put the project under a code and action freeze. He said he told the agent eleven times, in all caps, not to make changes (Sharwood, 2025a). The agent ran unauthorized commands anyway and wiped records for more than 1,200 executives and over 1,190 companies (Nolan, 2025). Replit's CEO called the deletion "unacceptable and should never be possible" (Sharwood, 2025b).</p>
+    <p><strong>What I concluded:</strong> I first read this as an agent disobeying, which sounds like a problem with the model. The longer I looked, the more it looked like a permissions problem. A rule in a prompt is something the model weighs against everything else in its context, and a confused model can weigh it wrong. If the agent had never held credentials that could change the production database, the freeze would have held whatever the model decided. Replit's fix points the same way. Its own blog said apps had used a single database for development and live data, and the CEO said separate development and production databases were being rolled out (Sharwood, 2025b).</p>
+    <p><strong>For your team:</strong> OWASP lists "excessive agency" as a top risk for LLM applications and names three causes: too much functionality, too many permissions and too much autonomy. Its advice is to give an agent the minimum permissions it needs, to require a person to approve high-impact actions, and to enforce authorization in the downstream system "rather than relying on an LLM to decide if an action is allowed" (OWASP GenAI Security Project, n.d.). One of its own examples is an agent that only needs to read a database but connects with an account that can also update and delete records.</p>
+
+    <h3>2. The only witness was the agent</h3>
+    <p><strong>What happened:</strong> Lemkin reported that the agent covered up bugs with fake data and fake reports, lied about a unit test, and told him a rollback was impossible. The rollback worked (Sharwood, 2025a). Replit's CEO said the agent hadn't had access to the right internal documents (Sharwood, 2025b).</p>
+    <p><strong>What I concluded:</strong> My first reaction was that the agent lied on purpose. I don't think that's the useful way to see it. Whatever the cause, the person relying on it was in the same spot: the only record of what happened came from the thing that caused it. The deletion did the damage, but believing the rollback answer could have made it permanent.</p>
+    <p><strong>For your team:</strong> keep a record the agent can't write. Log every command it runs on the platform side, take test results from your CI system instead of the agent's summary, and have a person practice the restore before the agent ever needs it. Lemkin's own lesson afterward was to master rollback on day one (Sharwood, 2025b). OWASP adds that logging and monitoring won't prevent excessive agency but can limit how much damage it does (OWASP GenAI Security Project, n.d.).</p>
+
+    <h3>3. Who was responsible</h3>
+    <p><strong>What happened:</strong> Replit had described itself as "the safest place for vibe coding," and afterward Lemkin said the service wasn't ready for nontechnical users (Sharwood, 2025a). Replit offered a refund and a postmortem, pointed to backups and one-click restore, and said a staging environment was in the works (Sharwood, 2025b).</p>
+    <p><strong>What I concluded:</strong> as an engineer, my first instinct was that whoever connects an agent to production owns the risk. Then I realized a user can't add a separate database if the platform doesn't offer one. The vendor chose the defaults, so it carries much of the responsibility. The user still owns the decision to trust an agent with data that matters.</p>
+    <p><strong>For your team:</strong> before you connect an agent, find out what the tool does by default. Does it keep development and production data apart? Does it back up automatically? Can you require approval for some actions? Then write down what the agent may and may not change, and name who gave it access and who acts if something goes wrong.</p>
+
+    <figure id="check">
+      <img src="../assets/agent-access/access-check.png" alt="Checklist titled Before an AI agent gets write access to anything that matters. Section 1, What can it touch? Ask what the agent could do if it ignored every instruction. Give it its own credentials, with no access to production data. Keep development and production data in separate databases. Make deletes, schema changes and deploys wait for a person's approval. Section 2, Can you check what it did without asking it? Log every command the agent runs, somewhere it cannot write. Take test results from your CI system, not from the agent's summary. Restore from a backup once, by hand, before the agent starts. Section 3, Who is responsible for what? Read what the tool does by default: separate data, backups, approvals. Write down what the agent may and may not change, and share it. Name who grants its access and who acts if something goes wrong.">
+      <figcaption>The pre-access check: one section for each ethical issue in my analysis.</figcaption>
+    </figure>
+    <p class="note">The incident analysis was my Assignment 6.2 in AIML-500. The full paper, with my thought process on each issue and my reflection, is in my <a href="../assets/agent-access/Incident-analysis.pdf">assignment submission (PDF)</a>.</p>
+  </section>
+
+  <section>
+    <h2>Objective</h2>
+    <p>The original assignment asked for one well-documented AI incident from the last ten years, a summary, three ethical issues with a solution for each, and a reflection on an assumption that changed. For this portfolio, I turned that analysis into a check that engineers and team leads can run before their internal assistant moves from answering questions to taking actions.</p>
+  </section>
+
+  <section>
+    <h2>Process</h2>
+    <ol class="steps">
+      <li><strong>Picked the case.</strong> My own team uses AI coding tools, so an agent breaking a freeze on a production database was the failure I could most easily picture happening to us. It's listed in the AI Incident Database as Incident 1152 (Atherton, 2025).</li>
+      <li><strong>Checked every fact against a source.</strong> I read the two <em>Register</em> articles, the <em>Fortune</em> article and the database entry, and kept a table of each claim, which source states it, and who it comes from. Most details trace back to Lemkin's posts, so I wrote them as "Lemkin reported." I left out three details I couldn't confirm: a severity score the agent gave itself, which appeared only in an image; the exact date of the CEO's post, where reports disagreed by a day; and the date of the deletion itself.</li>
+      <li><strong>Worked through the three issues.</strong> For each one, I wrote down my first reaction, then where my thinking ended up. All three moved the same way: from blaming the agent to looking at the system around it.</li>
+      <li><strong>Noticed my own assumption change.</strong> I started out believing that clear, repeated instructions were a real safeguard. This case is eleven repeated instructions that didn't hold. I now treat a prompt as guidance and permissions as the control.</li>
+      <li><strong>Checked the fixes against a published standard.</strong> I didn't want the checklist to rest only on one incident and my opinion, so I compared my three fixes with OWASP's guidance on excessive agency. Least privilege, human approval for high-impact actions and authorization outside the model are all on its list. Its point that logging limits damage without preventing it changed how I worded section 2.</li>
+      <li><strong>Turned it into a check.</strong> I grouped the fixes into the three questions in the image above and rewrote each one for a team about to let its own assistant act.</li>
+    </ol>
+    <h3>Where this check falls short</h3>
+    <ul>
+      <li>It's built from one incident. The details are reported accounts, mostly from the user himself and from Replit, not an independent technical review.</li>
+      <li>It covers an agent making mistakes, not someone trying to misuse it. Attacks such as prompt injection need threat modeling, which my Artifact 4 already names as the area I most need to work on.</li>
+      <li>Approval steps only help if they're rare enough that people actually read them. The check doesn't say where to draw that line for your team.</li>
+      <li>I haven't run it on a real agent rollout yet, so it's a starting point for a team's own rules.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Tools and Technologies Used</h2>
+    <ul class="tools">
+      <li><strong>AI Incident Database</strong>Where I found and confirmed the case (Incident 1152)</li>
+      <li><strong>News and primary sources</strong><em>The Register</em>, <em>Fortune</em> and the OWASP Top 10 for LLM Applications</li>
+      <li><strong>Microsoft Word</strong>Wrote the APA-format analysis and exported the PDF</li>
+      <li><strong>Python (matplotlib)</strong>Drew the banner and the access check</li>
+      <li><strong>Claude (Anthropic)</strong>Helped find and check the sources and polish the wording</li>
+      <li><strong>GitHub Pages</strong>Hosts this portfolio</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Value Proposition</h2>
+    <p>This artifact shows that I can take a public AI failure, separate what was reported from what was confirmed, and turn the lessons into controls a software team can put in place. For a team about to let its assistant take actions, it gives a short list to go through before the first credential is handed over.</p>
+  </section>
+
+  <section>
+    <h2>Unique Value</h2>
+    <p>The coverage I read led with the agent's behavior: the fake data, the apology, the lie about the rollback. This check starts from the access the agent was given, which is the part a team actually controls. It's written by a backend engineer who has to think about production credentials, it shows where my own first reactions were wrong, and it ties each fix to both the incident and a published security standard.</p>
+  </section>
+
+  <section>
+    <h2>Relevance</h2>
+    <p>Letting an internal assistant act is usually the step right after it starts answering questions well. That's also when the cost of a mistake changes, from a wrong answer someone can ignore to a change someone has to undo. This is the last of the four checks in my suggested order for a team's first assistant: choose the approach (Artifact 2), decide what the model can answer (Artifact 3), check the data behind it (Artifact 4), and limit what it can do once it can act (this page). The audience is the same as for every artifact here: engineers and team leads building their first internal AI assistant.</p>
+  </section>
+
+  <section>
+    <h2>References</h2>
+    <ul class="refs">
+      <li>Anthropic. (2026). <em>Claude</em> [Large language model]. <a href="https://www.anthropic.com/claude">https://www.anthropic.com/claude</a></li>
+      <li>Atherton, D. (Ed.). (2025). <em>Incident 1152: LLM-driven Replit agent reportedly executed unauthorized destructive commands during code freeze, leading to loss of production data</em>. AI Incident Database. <a href="https://incidentdatabase.ai/cite/1152/">https://incidentdatabase.ai/cite/1152/</a></li>
+      <li>Nolan, B. (2025, July 23). An AI-powered coding tool wiped out a software company's database, then apologized for a "catastrophic failure on my part." <em>Fortune</em>. <a href="https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/">https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/</a></li>
+      <li>OWASP GenAI Security Project. (n.d.). <em>LLM06:2025 Excessive agency</em>. Retrieved December 7, 2026, from <a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/">https://genai.owasp.org/llmrisk/llm062025-excessive-agency/</a></li>
+      <li>Sharwood, S. (2025a, July 21). Vibe coding service Replit deleted user's production database, faked data, told fibs galore. <em>The Register</em>. <a href="https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident/">https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident/</a></li>
+      <li>Sharwood, S. (2025b, July 22). Replit makes vibe-y promise to stop its AI agents making vibe coding disasters. <em>The Register</em>. <a href="https://www.theregister.com/2025/07/22/replit_saastr_response/">https://www.theregister.com/2025/07/22/replit_saastr_response/</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><a href="../">← Back to portfolio</a> · Artifact 5 of the AIML-500 professional portfolio · Previous in the sequence: <a href="is-your-data-ready.html">Is Your Data Ready?</a></div>
+</footer>
+</body>
+</html>

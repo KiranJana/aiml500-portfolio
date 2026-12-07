@@ -34,10 +34,22 @@
     <p class="vp">I build small AI tools for engineering teams and test them the way I test my code. I try to break each rule on purpose and write down what I find, so other teams can reuse it.</p>
   </section>
 
+  <section id="audience">
+    <p class="label">Who this is for</p>
+    <p>This portfolio is for engineers and team leads building their first internal AI assistant: a tool that answers questions from the team's own documents, and later takes some actions for them. Each artifact is written so a team like that can pick it up and use it.</p>
+  </section>
+
   <section id="artifacts">
     <p class="label">Work</p>
     <h2>Artifacts</h2>
-    <p>Finished work from my AIML-500 coursework, written up so other engineers can learn from it and reuse it.</p>
+    <p>Finished work from my AIML-500 coursework, written up so other engineers can learn from it and reuse it. If you're planning a pilot, Artifacts 2 to 5 follow the order you'll meet the decisions in:</p>
+    <ol>
+      <li><a href="artifacts/ml-or-deep-learning.html">Choose the approach</a> (Artifact 2)</li>
+      <li><a href="artifacts/can-the-model-answer-this.html">Decide what the model can answer on its own</a> (Artifact 3)</li>
+      <li><a href="artifacts/is-your-data-ready.html">Check the documents behind it</a> (Artifact 4)</li>
+      <li><a href="artifacts/before-agent-write-access.html">Limit what it can do once it can take actions</a> (Artifact 5)</li>
+    </ol>
+    <p>Artifact 1 stands on its own: a practice partner for new on-call engineers, and an example of testing an AI tool against its own rules.</p>
     <a class="card" href="artifacts/on-call-drill-coach.html">
       <img src="assets/drill-coach/banner.png" alt="On-Call Drill Coach banner">
       <div>
@@ -71,6 +83,15 @@
         <ul class="chips"><li>Artifact 4</li><li>Checklist</li><li>Data quality and privacy</li></ul>
         <h3>Is Your Data Ready?</h3>
         <p>A pre-launch check on the documents behind an internal AI assistant: are they clean, do they represent every team that will use it, and who is allowed to see and decide what. Built from three data scenarios I had to defend in a course exercise.</p>
+        <span class="more">Use the check →</span>
+      </div>
+    </a>
+    <a class="card" href="artifacts/before-agent-write-access.html">
+      <img src="assets/agent-access/banner.png" alt="Before You Give an AI Agent Write Access banner">
+      <div>
+        <ul class="chips"><li>Artifact 5</li><li>Checklist</li><li>AI agents and access</li></ul>
+        <h3>Before You Give an AI Agent Write Access</h3>
+        <p>A pre-access check for the step where an assistant starts taking actions. Built from my analysis of the 2025 incident in which an AI coding agent on Replit deleted a production database during a code freeze.</p>
         <span class="more">Use the check →</span>
       </div>
     </a>
